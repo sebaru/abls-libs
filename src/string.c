@@ -61,4 +61,14 @@ gboolean String_is_valid_tech_id ( gchar *str )
  { if (!str || !*str || strlen(str) > 32) return(FALSE);
    return(String_is_alphanum(str));
  }
+
+/******************************************************************************************************************************/
+/* String_is_valid_acronyme: Valide un acronyme de 1 a 64 caracteres ASCII alphanumeriques ou '_'                              */
+/* Entree: acronyme a verifier                                                                                                 */
+/* Sortie: TRUE si l'acronyme est valide, FALSE sinon                                                                          */
+/******************************************************************************************************************************/
+gboolean String_is_valid_acronyme ( gchar *str )
+ { if (!str || !*str || strlen(str) > 64) return(FALSE);
+   return(String_is_alphanum(str));
+ }
 /*----------------------------------------------------------------------------------------------------------------------------*/
