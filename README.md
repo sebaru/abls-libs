@@ -135,7 +135,18 @@ JsonArray *Json_get_array(JsonNode *RootNode, gchar *chaine);
 JsonObject *Json_get_object_as_object(JsonNode *RootNode, gchar *chaine);
 JsonNode *Json_get_object_as_node(JsonNode *RootNode, gchar *chaine);
 gboolean Json_has_member(JsonNode *RootNode, gchar *chaine);
+gboolean Json_has_string(JsonNode *RootNode, const gchar *chaine);
+gboolean Json_has_int(JsonNode *RootNode, const gchar *chaine);
+gboolean Json_has_double(JsonNode *RootNode, const gchar *chaine);
+gboolean Json_has_bool(JsonNode *RootNode, const gchar *chaine);
 ```
+
+Les fonctions `Json_has_string`, `Json_has_int`, `Json_has_double` et
+`Json_has_bool` verifient la presence d'un membre non nul de type exact.
+`Json_has_int` reconnait un entier JSON represente par `G_TYPE_INT64`, sans
+verifier sa compatibilite avec `gint` ; `Json_has_double` reconnait uniquement
+un nombre represente par `G_TYPE_DOUBLE`, pas un entier.
+Une chaine vide, zero et `false` restent des valeurs valides.
 
 Tableaux:
 

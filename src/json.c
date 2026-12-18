@@ -440,6 +440,53 @@
     return( TRUE );
   }
 /******************************************************************************************************************************/
+/* Json_has_value_type: Verifie le type exact d'un membre scalaire d'un objet JSON                                            */
+/* Entrée: fonction - nom de la fonction appelante pour les logs                                                              */
+/*         RootNode - noeud contenant l'objet JSON, chaine - nom du membre, type - type GType attendu                         */
+/* Sortie: TRUE si le membre est present et de type attendu, FALSE sinon; arguments invalides journalises                     */
+/******************************************************************************************************************************/
+ static gboolean Json_has_value_type ( const gchar *fonction, JsonNode *RootNode, const gchar *chaine, GType type )
+  { if (!RootNode)
+     { Info ( fonction, FACILITY_JSON, NULL, LOG_ERR, "RootNode is null" ); return(FALSE); }
+    if (!chaine)
+     { Info ( fonction, FACILITY_JSON, NULL, LOG_ERR, "Member name is null" ); return(FALSE); }
+    if (!JSON_NODE_HOLDS_OBJECT ( RootNode ))
+     { Info ( fonction, FACILITY_JSON, NULL, LOG_ERR, "RootNode is not an object for '%s'", chaine ); return(FALSE); }
+    JsonObject *object = json_node_get_object ( RootNode );
+    if (!object)
+     { Info ( fonction, FACILITY_JSON, NULL, LOG_ERR, "Object is null for '%s'", chaine ); return(FALSE); }
+    JsonNode *member = json_object_get_member ( object, chaine );
+    return ( member && JSON_NODE_HOLDS_VALUE ( member ) && json_node_get_value_type ( member ) == type );
+  }
+/******************************************************************************************************************************/
+/* Json_has_string: Verifie si un membre est une chaine JSON                                                                  */
+/* Entrée: RootNode - noeud contenant l'objet JSON, chaine - nom du membre                                                    */
+/* Sortie: TRUE si le membre est une chaine, meme vide; FALSE si absent, nul ou de type different                             */
+/******************************************************************************************************************************/
+ gboolean Json_has_string ( JsonNode *RootNode, const gchar *chaine )
+  { return ( Json_has_value_type ( __func__, RootNode, chaine, G_TYPE_STRING ) ); }
+/******************************************************************************************************************************/
+/* Json_has_int: Verifie si un membre est un entier JSON represente par G_TYPE_INT64                                          */
+/* Entrée: RootNode - noeud contenant l'objet JSON, chaine - nom du membre                                                    */
+/* Sortie: TRUE si le membre est un entier, sans verifier sa plage pour gint; FALSE sinon                                     */
+/******************************************************************************************************************************/
+ gboolean Json_has_int ( JsonNode *RootNode, const gchar *chaine )
+  { return ( Json_has_value_type ( __func__, RootNode, chaine, G_TYPE_INT64 ) ); }
+/******************************************************************************************************************************/
+/* Json_has_double: Verifie si un membre est un nombre JSON represente par G_TYPE_DOUBLE                                      */
+/* Entrée: RootNode - noeud contenant l'objet JSON, chaine - nom du membre                                                    */
+/* Sortie: TRUE si le membre est un double; FALSE si absent, nul ou de type different                                         */
+/******************************************************************************************************************************/
+ gboolean Json_has_double ( JsonNode *RootNode, const gchar *chaine )
+  { return ( Json_has_value_type ( __func__, RootNode, chaine, G_TYPE_DOUBLE ) ); }
+/******************************************************************************************************************************/
+/* Json_has_bool: Verifie si un membre est un booleen JSON                                                                    */
+/* Entrée: RootNode - noeud contenant l'objet JSON, chaine - nom du membre                                                    */
+/* Sortie: TRUE si le membre est un booleen, meme false; FALSE si absent, nul ou de type different                            */
+/******************************************************************************************************************************/
+ gboolean Json_has_bool ( JsonNode *RootNode, const gchar *chaine )
+  { return ( Json_has_value_type ( __func__, RootNode, chaine, G_TYPE_BOOLEAN ) ); }
+/******************************************************************************************************************************/
 /* Json_has_mandatory_member: Verifie si un membre obligatoire existe dans l'objet JSON                                       */
 /* Entrée: le RootNode, le nom du parametre                                                                                   */
 /* Sortie: TRUE si le membre existe, FALSE sinon, les logs sont mis à jour                                                    */
