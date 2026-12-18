@@ -88,6 +88,14 @@ target_link_libraries(abls-libs PRIVATE
   ${UUID_LIBRARIES}
 )
 
+include(CTest)
+if(BUILD_TESTING)
+  add_executable(test-json-types tests/json-types.c)
+  target_include_directories(test-json-types PRIVATE ${GLIB_INCLUDE_DIRS} ${JSON_GLIB_INCLUDE_DIRS})
+  target_link_libraries(test-json-types PRIVATE abls-libs ${GLIB_LIBRARIES} ${JSON_GLIB_LIBRARIES})
+  add_test(NAME json-types COMMAND test-json-types)
+endif()
+
 ##################################################################################################################################
 # Installation
 ##################################################################################################################################
