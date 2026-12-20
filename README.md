@@ -135,18 +135,21 @@ JsonArray *Json_get_array(JsonNode *RootNode, gchar *chaine);
 JsonObject *Json_get_object_as_object(JsonNode *RootNode, gchar *chaine);
 JsonNode *Json_get_object_as_node(JsonNode *RootNode, gchar *chaine);
 gboolean Json_has_member(JsonNode *RootNode, gchar *chaine);
-gboolean Json_has_string(JsonNode *RootNode, const gchar *chaine);
-gboolean Json_has_int(JsonNode *RootNode, const gchar *chaine);
-gboolean Json_has_double(JsonNode *RootNode, const gchar *chaine);
-gboolean Json_has_bool(JsonNode *RootNode, const gchar *chaine);
+gchar *Json_check_and_get_string(JsonNode *RootNode, const gchar *chaine, gboolean *checked);
+gint64 Json_check_and_get_int(JsonNode *RootNode, const gchar *chaine, gboolean *checked);
+gdouble Json_check_and_get_double(JsonNode *RootNode, const gchar *chaine, gboolean *checked);
+gboolean Json_check_and_get_bool(JsonNode *RootNode, const gchar *chaine, gboolean *checked);
 ```
 
-Les fonctions `Json_has_string`, `Json_has_int`, `Json_has_double` et
-`Json_has_bool` verifient la presence d'un membre non nul de type exact.
-`Json_has_int` reconnait un entier JSON represente par `G_TYPE_INT64`, sans
-verifier sa compatibilite avec `gint` ; `Json_has_double` reconnait uniquement
-un nombre represente par `G_TYPE_DOUBLE`, pas un entier.
-Une chaine vide, zero et `false` restent des valeurs valides.
+Les fonctions `Json_check_and_get_*` renvoient la valeur et renseignent
+`checked`, s'il n'est pas `NULL`, a `TRUE` si le membre est present, non nul
+et de type exact, sinon a `FALSE`. En cas d'echec, elles renvoient `NULL` pour
+une chaine et zero pour les autres types. Une chaine vide, zero et `false`
+restent des valeurs valides : il faut donc verifier `checked` pour distinguer
+ces valeurs d'un echec.
+La chaine doit etre UTF-8 valide et appartient au noeud JSON. L'entier est
+renvoye en `gint64` ; l'appelant doit verifier sa plage avant conversion en
+`gint`. Le double reconnait uniquement `G_TYPE_DOUBLE`, pas un entier JSON.
 
 Tableaux:
 

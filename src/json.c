@@ -459,33 +459,50 @@
     return ( member && JSON_NODE_HOLDS_VALUE ( member ) && json_node_get_value_type ( member ) == type );
   }
 /******************************************************************************************************************************/
-/* Json_has_string: Verifie si un membre est une chaine JSON                                                                  */
-/* Entrée: RootNode - noeud contenant l'objet JSON, chaine - nom du membre                                                    */
-/* Sortie: TRUE si le membre est une chaine, meme vide; FALSE si absent, nul ou de type different                             */
+/* Json_check_and_get_string: Verifie et recupere une chaine UTF-8 JSON                                                       */
 /******************************************************************************************************************************/
- gboolean Json_has_string ( JsonNode *RootNode, const gchar *chaine )
-  { return ( Json_has_value_type ( __func__, RootNode, chaine, G_TYPE_STRING ) ); }
+ gchar *Json_check_and_get_string ( JsonNode *RootNode, const gchar *chaine, gboolean *checked )
+  { gboolean local_checked;
+    if (!checked) checked = &local_checked;
+    *checked = FALSE;
+    if (!Json_has_value_type ( __func__, RootNode, chaine, G_TYPE_STRING )) return(NULL);
+    JsonObject *object = json_node_get_object ( RootNode );
+    JsonNode *member   = json_object_get_member ( object, chaine );
+    const gchar *value = json_node_get_string ( member );
+    if (!value || !g_utf8_validate ( value, -1, NULL )) return(NULL);
+    *checked = TRUE;
+    return ( (gchar *) value );
+  }
 /******************************************************************************************************************************/
-/* Json_has_int: Verifie si un membre est un entier JSON represente par G_TYPE_INT64                                          */
-/* Entrée: RootNode - noeud contenant l'objet JSON, chaine - nom du membre                                                    */
-/* Sortie: TRUE si le membre est un entier, sans verifier sa plage pour gint; FALSE sinon                                     */
+/* Json_check_and_get_int: Verifie et recupere un entier JSON en 64 bits                                                      */
 /******************************************************************************************************************************/
- gboolean Json_has_int ( JsonNode *RootNode, const gchar *chaine )
-  { return ( Json_has_value_type ( __func__, RootNode, chaine, G_TYPE_INT64 ) ); }
+ gint64 Json_check_and_get_int ( JsonNode *RootNode, const gchar *chaine, gboolean *checked )
+  { gboolean local_checked;
+    if (!checked) checked = &local_checked;
+    *checked = Json_has_value_type ( __func__, RootNode, chaine, G_TYPE_INT64 );
+    if (!*checked) return(0);
+    return ( json_object_get_int_member ( json_node_get_object ( RootNode ), chaine ) );
+  }
 /******************************************************************************************************************************/
-/* Json_has_double: Verifie si un membre est un nombre JSON represente par G_TYPE_DOUBLE                                      */
-/* Entrée: RootNode - noeud contenant l'objet JSON, chaine - nom du membre                                                    */
-/* Sortie: TRUE si le membre est un double; FALSE si absent, nul ou de type different                                         */
+/* Json_check_and_get_double: Verifie et recupere un double JSON                                                              */
 /******************************************************************************************************************************/
- gboolean Json_has_double ( JsonNode *RootNode, const gchar *chaine )
-  { return ( Json_has_value_type ( __func__, RootNode, chaine, G_TYPE_DOUBLE ) ); }
+ gdouble Json_check_and_get_double ( JsonNode *RootNode, const gchar *chaine, gboolean *checked )
+  { gboolean local_checked;
+    if (!checked) checked = &local_checked;
+    *checked = Json_has_value_type ( __func__, RootNode, chaine, G_TYPE_DOUBLE );
+    if (!*checked) return(0.0);
+    return ( json_object_get_double_member ( json_node_get_object ( RootNode ), chaine ) );
+  }
 /******************************************************************************************************************************/
-/* Json_has_bool: Verifie si un membre est un booleen JSON                                                                    */
-/* Entrée: RootNode - noeud contenant l'objet JSON, chaine - nom du membre                                                    */
-/* Sortie: TRUE si le membre est un booleen, meme false; FALSE si absent, nul ou de type different                            */
+/* Json_check_and_get_bool: Verifie et recupere un booleen JSON                                                               */
 /******************************************************************************************************************************/
- gboolean Json_has_bool ( JsonNode *RootNode, const gchar *chaine )
-  { return ( Json_has_value_type ( __func__, RootNode, chaine, G_TYPE_BOOLEAN ) ); }
+ gboolean Json_check_and_get_bool ( JsonNode *RootNode, const gchar *chaine, gboolean *checked )
+  { gboolean local_checked;
+    if (!checked) checked = &local_checked;
+    *checked = Json_has_value_type ( __func__, RootNode, chaine, G_TYPE_BOOLEAN );
+    if (!*checked) return(FALSE);
+    return ( json_object_get_boolean_member ( json_node_get_object ( RootNode ), chaine ) );
+  }
 /******************************************************************************************************************************/
 /* Json_has_mandatory_member: Verifie si un membre obligatoire existe dans l'objet JSON                                       */
 /* Entrée: le RootNode, le nom du parametre                                                                                   */
