@@ -474,14 +474,17 @@
     return ( (gchar *) value );
   }
 /******************************************************************************************************************************/
-/* Json_check_and_get_int: Verifie et recupere un entier JSON en 64 bits                                                      */
+/* Json_check_and_get_int: Verifie et recupere un entier JSON dans la plage de gint                                           */
 /******************************************************************************************************************************/
- gint64 Json_check_and_get_int ( JsonNode *RootNode, const gchar *chaine, gboolean *checked )
+ gint Json_check_and_get_int ( JsonNode *RootNode, const gchar *chaine, gboolean *checked )
   { gboolean local_checked;
     if (!checked) checked = &local_checked;
     *checked = Json_has_value_type ( __func__, RootNode, chaine, G_TYPE_INT64 );
     if (!*checked) return(0);
-    return ( json_object_get_int_member ( json_node_get_object ( RootNode ), chaine ) );
+    gint64 value = json_object_get_int_member ( json_node_get_object ( RootNode ), chaine );
+    if ( value < G_MININT || value > G_MAXINT )
+     { *checked = FALSE; return(0); }
+    return ( (gint) value );
   }
 /******************************************************************************************************************************/
 /* Json_check_and_get_double: Verifie et recupere un double JSON                                                              */

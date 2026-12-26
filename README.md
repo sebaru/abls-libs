@@ -136,7 +136,7 @@ JsonObject *Json_get_object_as_object(JsonNode *RootNode, gchar *chaine);
 JsonNode *Json_get_object_as_node(JsonNode *RootNode, gchar *chaine);
 gboolean Json_has_member(JsonNode *RootNode, gchar *chaine);
 gchar *Json_check_and_get_string(JsonNode *RootNode, const gchar *chaine, gboolean *checked);
-gint64 Json_check_and_get_int(JsonNode *RootNode, const gchar *chaine, gboolean *checked);
+gint Json_check_and_get_int(JsonNode *RootNode, const gchar *chaine, gboolean *checked);
 gdouble Json_check_and_get_double(JsonNode *RootNode, const gchar *chaine, gboolean *checked);
 gboolean Json_check_and_get_bool(JsonNode *RootNode, const gchar *chaine, gboolean *checked);
 ```
@@ -148,8 +148,9 @@ une chaine et zero pour les autres types. Une chaine vide, zero et `false`
 restent des valeurs valides : il faut donc verifier `checked` pour distinguer
 ces valeurs d'un echec.
 La chaine doit etre UTF-8 valide et appartient au noeud JSON. L'entier est
-renvoye en `gint64` ; l'appelant doit verifier sa plage avant conversion en
-`gint`. Le double reconnait uniquement `G_TYPE_DOUBLE`, pas un entier JSON.
+renvoye en `gint` ; une valeur hors de la plage de `gint` est invalide et
+renseigne `checked` a `FALSE`. Le double reconnait uniquement `G_TYPE_DOUBLE`,
+pas un entier JSON.
 
 Tableaux:
 
