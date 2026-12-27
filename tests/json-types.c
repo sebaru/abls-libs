@@ -8,7 +8,7 @@ static void check_types ( JsonNode *root, const gchar *name, const gboolean expe
   if (!checked) g_assert_null ( string_value );
 
   checked = !expected[1];
-  gint64 int_value = Json_check_and_get_int ( root, name, &checked );
+  gint int_value = Json_check_and_get_int ( root, name, &checked );
   g_assert_cmpint ( checked, ==, expected[1] );
   if (!checked) g_assert_cmpint ( int_value, ==, 0 );
 
@@ -26,7 +26,8 @@ static void check_types ( JsonNode *root, const gchar *name, const gboolean expe
 static void test_json_check_and_get_types ( void )
 {
   JsonNode *root = Json_get_from_string (
-    "{\"string\":\"\", \"text\":\"bonjour\", \"int\":0, \"large\":9223372036854775807,"
+    "{\"string\":\"\", \"text\":\"bonjour\", \"int\":0, \"large\":2147483647,"
+    "\"out_of_range\":2147483648,"
     "\"bool\":false, \"true\":true, \"double\":0.0, \"fraction\":-1.25,"
     "\"null\":null, \"object\":{}, \"array\":[]}" );
   g_assert_nonnull ( root );
@@ -34,7 +35,8 @@ static void test_json_check_and_get_types ( void )
   const struct { const gchar *name; gboolean expected[4]; } cases[] = {
     { "string",  { TRUE,  FALSE, FALSE, FALSE } },
     { "int",     { FALSE, TRUE,  FALSE, FALSE } },
-    { "large",   { FALSE, TRUE,  FALSE, FALSE } },
+    { "large",        { FALSE, TRUE,  FALSE, FALSE } },
+    { "out_of_range", { FALSE, FALSE, FALSE, FALSE } },
     { "bool",    { FALSE, FALSE, TRUE,  FALSE } },
     { "double",  { FALSE, FALSE, FALSE, TRUE  } },
     { "null",    { FALSE, FALSE, FALSE, FALSE } },
@@ -52,8 +54,10 @@ static void test_json_check_and_get_types ( void )
   g_assert_true ( checked );
   g_assert_cmpint ( Json_check_and_get_int ( root, "int", &checked ), ==, 0 );
   g_assert_true ( checked );
-  g_assert_cmpint ( Json_check_and_get_int ( root, "large", &checked ), ==, G_MAXINT64 );
+  g_assert_cmpint ( Json_check_and_get_int ( root, "large", &checked ), ==, G_MAXINT );
   g_assert_true ( checked );
+  g_assert_cmpint ( Json_check_and_get_int ( root, "out_of_range", &checked ), ==, 0 );
+  g_assert_false ( checked );
   g_assert_false ( Json_check_and_get_bool ( root, "bool", &checked ) );
   g_assert_true ( checked );
   g_assert_true ( Json_check_and_get_bool ( root, "true", &checked ) );
@@ -64,7 +68,7 @@ static void test_json_check_and_get_types ( void )
   g_assert_true ( checked );
 
   g_assert_cmpstr ( Json_check_and_get_string ( root, "text", NULL ), ==, "bonjour" );
-  g_assert_cmpint ( Json_check_and_get_int ( root, "large", NULL ), ==, G_MAXINT64 );
+  g_assert_cmpint ( Json_check_and_get_int ( root, "large", NULL ), ==, G_MAXINT );
   g_assert_true ( Json_check_and_get_bool ( root, "true", NULL ) );
   g_assert_cmpfloat ( Json_check_and_get_double ( root, "fraction", NULL ), ==, -1.25 );
   g_assert_null ( Json_check_and_get_string ( root, "missing", NULL ) );

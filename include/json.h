@@ -73,7 +73,7 @@
  extern JsonNode  *Json_get_object_as_node      ( JsonNode *RootNode, const gchar *chaine );
  extern gboolean   Json_has_member              ( JsonNode *RootNode, const gchar *chaine );
  extern gchar     *Json_check_and_get_string    ( JsonNode *RootNode, const gchar *chaine, gboolean *checked );
- extern gint64     Json_check_and_get_int       ( JsonNode *RootNode, const gchar *chaine, gboolean *checked );
+ extern gint       Json_check_and_get_int       ( JsonNode *RootNode, const gchar *chaine, gboolean *checked );
  extern gdouble    Json_check_and_get_double    ( JsonNode *RootNode, const gchar *chaine, gboolean *checked );
  extern gboolean   Json_check_and_get_bool      ( JsonNode *RootNode, const gchar *chaine, gboolean *checked );
  extern gboolean   Json_has_mandatory_member    ( JsonNode *RootNode, const gchar *chaine );
